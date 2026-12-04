@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking Declining Content for Human Review — Zainab Khalid</title>
+<meta name="description" content="A validated logistic-regression ranker for declining web content, with a human-reviewed action playbook.">
+<link rel="canonical" href="https://zainabkhalid663.github.io/portfolio/paper.html">
+<style>body{font-family:system-ui,sans-serif;margin:0;color:#1a1a2e;background:#fafafa;line-height:1.65}main{max-width:780px;margin:0 auto;padding:3rem 1.25rem 4rem}h1{font-size:2rem;line-height:1.25}h2{margin-top:2.2rem}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.4rem .7rem;text-align:right}td:first-child,th:first-child{text-align:left}.bar{fill:#4a6fa5}.bar2{fill:#b0b7c3}footer{margin-top:3rem;color:#666;font-size:.9rem}</style>
+</head><body><main>
+<h1>Ranking Declining Content for Human Review</h1>
+<p><strong>Zainab Khalid</strong> — FlyRank Machine Learning Internship capstone</p>
+
+<h2>Abstract</h2>
+<p>Content teams cannot review every aging page, so they need a ranking that puts likely-declining content first. Using an anonymized dataset of 30,000 content items, I trained a logistic-regression model to rank items by decline risk and compared it with a simple rule baseline on a client-grouped split. The model reached ROC AUC 0.698 versus 0.560 for the baseline, with Precision@50 of 0.820 versus 0.760. A validation audit found no group-leakage inflation and narrowed the claims the evidence supports. The output is a human-reviewed action playbook — ranked actions with reason codes — not automated edits.</p>
+
+<h2>Introduction</h2>
+<p>FlyRank's content problem is scale: many pages, limited editorial time, and traffic that decays quietly. Refreshing everything is wasteful; refreshing nothing loses search visibility. This paper asks whether a transparent, interpretable model can prioritize review better than a hand-written rule, and what actions a human should take from that ranking.</p>
+
+<h2>Data</h2>
+<p>Anonymized content-refresh dataset: 30,000 rows; 26,612 labeled rows after excluding new/flat items; 61.1% declining (label: trend direction down). No client names, URLs, or queries are reported. Leakage columns (trend percentage, last/previous 30-day windows, identifiers) were excluded from features.</p>
+
+<h2>Methodology</h2>
+<p>Client-grouped train/test split (train 23,560; test 3,052; no client in both) so results estimate performance on unseen clients. Model: logistic regression on content age, freshness, position, engagement, and tier features, with clipping for stability. Baseline: a rule combining impressions, click-through rate, and content age. Metrics: ROC AUC, average precision, Precision@50, recall, and F1. A random-split comparison and leakage audit were run as validation checks.</p>
+
+<h2>Results</h2>
+<table><tr><th>Model</th><th>ROC AUC</th><th>Avg precision</th><th>Precision@50</th><th>Recall</th><th>F1</th></tr>
+<tr><td>Rule baseline</td><td>0.560</td><td>0.735</td><td>0.760</td><td>0.953</td><td>0.817</td></tr>
+<tr><td>Logistic regression</td><td>0.698</td><td>0.817</td><td>0.820</td><td>0.776</td><td>0.782</td></tr></table>
+<p>ROC AUC comparison:</p>
+<svg width="520" height="110" role="img" aria-label="Bar chart: baseline AUC 0.560, model AUC 0.698">
+<rect class="bar2" x="120" y="10" width="224" height="28"></rect><text x="0" y="30">Baseline 0.560</text>
+<rect class="bar" x="120" y="55" width="279" height="28"></rect><text x="0" y="75">Model 0.698</text></svg>
+<p>The model ranks better than the baseline; it does not beat it on F1 at a 0.5 threshold, because the baseline recalls almost everything. Random-split AUC was 0.687, so no group-leakage inflation was observed. Top associated features were freshness tier, average position, and content age — associations, not causes.</p>
+
+<h2>Limitations</h2>
+<ul><li>90-day aggregate features overlap the trend window, so this ranks current decline risk; it does not prove prediction of future decline.</li>
+<li>Single dataset and period; no external or temporal validation.</li>
+<li>Threshold choice trades recall for precision; F1 claims are not supported.</li>
+<li>Archetype actions are planning heuristics requiring human judgment.</li></ul>
+
+<h2>Recommendations (ranked, human-reviewed)</h2>
+<ol><li><strong>Refresh now</strong> — highest decline probability with meaningful impressions; editor review first.</li>
+<li><strong>Refresh or merge review</strong> — overlapping/aging items; decide merge vs update manually.</li>
+<li><strong>Improve title/meta for CTR</strong> — visible but under-clicked items.</li>
+<li><strong>Light update / monitor</strong> — watch next cycle before spending effort.</li>
+<li><strong>Protect / no action</strong> — healthy items; do not automate changes.</li></ol>
+<p>No-go: no automated publishing, deletion, or merging from model output alone.</p>
+
+<h2>Reproducibility</h2>
+<ul>
+<li>Model notebook: <a href="https://github.com/zainabkhalid663/Flyrank-ML-Internship/blob/main/work/notebooks/w05_model.ipynb">w05_model.ipynb</a></li>
+<li>Validation audit: <a href="https://github.com/zainabkhalid663/Flyrank-ML-Internship/blob/main/work/notebooks/w06_validation.ipynb">w06_validation.ipynb</a></li>
+<li>Action playbook: <a href="https://github.com/zainabkhalid663/Flyrank-ML-Internship/blob/main/work/notebooks/w07_action_playbook.ipynb">w07_action_playbook.ipynb</a></li>
+<li>Portfolio: <a href="https://zainabkhalid663.github.io/portfolio/">zainabkhalid663.github.io/portfolio</a></li></ul>
+
+<h2>Acknowledgments</h2>
+<p>Built on the <a href="https://flyrank.ai">FlyRank</a> ML Internship dataset.</p>
+<footer>Zainab Khalid · AI/ML Engineer · Lahore, Pakistan</footer>
+</main></body></html>
