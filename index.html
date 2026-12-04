@@ -6,14 +6,27 @@
   <title>Zainab Khalid — AI/ML Engineer</title>
   <meta name="description" content="Zainab Khalid is an AI/ML Engineer in Lahore building LLM, RAG, and multi-agent systems.">
   <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1a1a2e; background: #fafafa; line-height: 1.6; }
-    main { max-width: 760px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
-    h1 { font-size: 2.2rem; margin-bottom: 0.25rem; }
-    h2 { margin-top: 2.5rem; font-size: 1.3rem; }
-    .tagline { color: #444; font-size: 1.1rem; }
-    .links a { margin-right: 1rem; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1a1a2e; background: #fafafa; line-height: 1.6; overflow-x: hidden; }
+    main { max-width: 760px; margin: 0 auto; padding: clamp(1.5rem, 6vw, 3rem) 1.25rem 4rem; }
+    h1 { font-size: clamp(1.9rem, 8vw, 2.2rem); margin: 0 0 0.25rem; line-height: 1.2; }
+    h2 { margin-top: 2.5rem; font-size: clamp(1.15rem, 5vw, 1.3rem); }
+    .tagline { color: #444; font-size: clamp(1rem, 4.5vw, 1.1rem); margin-top: 0; }
+    .links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem;
+      border: 1px solid #c9c9d6; border-radius: 999px; color: #1a1a2e; text-decoration: none; background: #fff; }
     .placeholder { color: #888; font-style: italic; }
+    ul.projects { padding-left: 1.1rem; }
+    ul.projects li { margin-bottom: 0.6rem; overflow-wrap: anywhere; }
+    ul.projects a, .repo a { padding: 0.35rem 0; }
+    #repo-search { width: 100%; min-height: 48px; padding: 0.7rem 1rem; font-size: 1rem;
+      border: 1px solid #c9c9d6; border-radius: 10px; margin: 0.5rem 0 1rem; }
+    .repo { background: #fff; border: 1px solid #e2e2ea; border-radius: 12px;
+      padding: 0.9rem 1rem; margin-bottom: 0.7rem; overflow-wrap: anywhere; }
+    .repo .meta { color: #666; font-size: 0.9rem; }
+    #repo-status { color: #666; }
     footer { margin-top: 3rem; color: #777; font-size: 0.9rem; }
+    img, input { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -31,13 +44,20 @@
     <p>I design, test, and optimize prompts and pipelines for context-aware AI applications: retrieval-augmented generation over custom knowledge bases, semantic search with embeddings, and role-based multi-agent workflows for automation and decision support. I care about response quality, reasoning, and honest evaluation of what a system actually does.</p>
 
     <h2>Projects</h2>
-    <ul>
+    <ul class="projects">
       <li><a href="https://github.com/zainabkhalid663/Customer-Support-Chat-System">Customer Support Chat System</a> — multi-agent chatbot with RAG (FAISS), LangChain orchestration, and local Llama 3 via Ollama.</li>
       <li><a href="https://github.com/zainabkhalid663/Chat-with-Your-Data-using-LangChain">Chat with Your Data using LangChain</a> — RAG pipeline for private datasets with conversational memory.</li>
       <li><a href="https://github.com/zainabkhalid663/Multi-Agent-AI-System-with-CrewAI">Multi-Agent AI System with CrewAI</a> — collaborative role-based agents for research, analysis, and content workflows.</li>
       <li><a href="https://github.com/zainabkhalid663/LangChain-Based-AI-Workflow-Framework">LangChain-Based AI Workflow Framework</a> — modular LLM workflows with prompt templates, chains, memory, and tools.</li>
       <li><a href="https://github.com/zainabkhalid663/Flyrank-ML-Internship">FlyRank ML Internship</a> — machine-learning capstone work, including a content-refresh ranking model.</li>
     </ul>
+
+    <h2>Live from GitHub</h2>
+    <p>My public repositories, fetched live from the GitHub API when this page loads. Search to filter:</p>
+    <input id="repo-search" type="search" placeholder="Filter repositories…" aria-label="Filter repositories">
+    <p id="repo-status">Loading repositories…</p>
+    <div id="repo-list"></div>
+    <noscript><p>Enable JavaScript to load live repositories, or browse them on <a href="https://github.com/zainabkhalid663?tab=repositories">GitHub</a>.</p></noscript>
 
     <h2>Writing &amp; capstone</h2>
     <p class="placeholder">Posts and capstone write-ups will appear here.</p>
@@ -46,5 +66,66 @@
       <p>Built as a single static page and deployed with GitHub Pages. Updating it is one edit and one push.</p>
     </footer>
   </main>
+
+  <script>
+    (function () {
+      var API = "https://api.github.com/users/zainabkhalid663/repos?sort=updated&per_page=100";
+      var listEl = document.getElementById("repo-list");
+      var statusEl = document.getElementById("repo-status");
+      var searchEl = document.getElementById("repo-search");
+      var repos = [];
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+        });
+      }
+      function render(filter) {
+        var q = (filter || "").trim().toLowerCase();
+        var shown = repos.filter(function (r) {
+          return !q || (r.name + " " + (r.description || "") + " " + (r.language || ""))
+            .toLowerCase().indexOf(q) !== -1;
+        });
+        statusEl.textContent = shown.length + " of " + repos.length + " repositories";
+        listEl.innerHTML = shown.map(function (r) {
+          var updated = r.updated_at ? new Date(r.updated_at).toLocaleDateString() : "";
+          return '<div class="repo"><a href="' + esc(r.html_url) + '">' + esc(r.name) + "</a>" +
+            (r.description ? "<div>" + esc(r.description) + "</div>" : "") +
+            '<div class="meta">' + esc(r.language || "—") + " · ★ " + (r.stargazers_count || 0) +
+            (updated ? " · updated " + esc(updated) : "") + "</div></div>";
+        }).join("") || '<p class="placeholder">No repositories match your filter.</p>';
+      }
+      function fallback(msg) {
+        statusEl.textContent = msg;
+        listEl.innerHTML = '<p>Browse my repositories directly on ' +
+          '<a href="https://github.com/zainabkhalid663?tab=repositories">GitHub</a>. ' +
+          "The curated Projects list above still works.</p>";
+      }
+      searchEl.addEventListener("input", function () { render(searchEl.value); });
+
+      // Cache for 1 hour to stay well inside GitHub's unauthenticated rate limit.
+      try {
+        var cached = JSON.parse(localStorage.getItem("gh-repos") || "null");
+        if (cached && Date.now() - cached.at < 3600000 && cached.repos.length) {
+          repos = cached.repos; render(""); return;
+        }
+      } catch (e) { /* cache unavailable; fetch below */ }
+
+      fetch(API, { headers: { "Accept": "application/vnd.github+json" } })
+        .then(function (res) {
+          if (!res.ok) throw new Error("GitHub API " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          if (!Array.isArray(data) || !data.length) throw new Error("No repositories returned");
+          repos = data.filter(function (r) { return !r.fork; });
+          try { localStorage.setItem("gh-repos", JSON.stringify({ at: Date.now(), repos: repos })); } catch (e) {}
+          render("");
+        })
+        .catch(function () {
+          fallback("Live GitHub data is unavailable right now (the free API rate-limits unauthenticated requests).");
+        });
+    })();
+  </script>
 </body>
 </html>
